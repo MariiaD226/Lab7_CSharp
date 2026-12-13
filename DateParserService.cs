@@ -10,21 +10,23 @@ namespace Lab7_DateNormalizer.Services
 {
     public class DateParserService
     {
-        private readonly MonthNormalizer _monthNormalizer = new MonthNormalizer();
-        private readonly DateValidator _dateValidator = new DateValidator();
+        private readonly MonthNormalizer _monthNormalizer =
+            new MonthNormalizer();
 
-        private const string MonthPattern =
-            @"January|February|March|April|May|June|July|August|September|October|November|December|Sept|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec";
+        private readonly DateValidator _dateValidator =
+            new DateValidator();
 
         private static readonly Regex DayFirstRegex = new Regex(
-            $@"(?<![A-Za-z0-9])(?<day>\d{{1,2}})(?:\s*[.,_-]\s*|\s+)(?<month>{MonthPattern})(?![A-Za-z0-9])",
+            @"(?<![A-Za-z0-9])(?<day>\d{1,2})(?:\s*[.,_-]\s*|\s+)(?<month>[A-Za-z]{3,9})(?![A-Za-z0-9])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static readonly Regex MonthFirstRegex = new Regex(
-            $@"(?<![A-Za-z0-9])(?<month>{MonthPattern})(?:\s*[.,_-]\s*|\s+)(?<day>\d{{1,2}})(?![A-Za-z0-9])",
+            @"(?<![A-Za-z0-9])(?<month>[A-Za-z]{3,9})(?:\s*[.,_-]\s*|\s+)(?<day>\d{1,2})(?![A-Za-z0-9])",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        public List<DateResult> ProcessLine(string line, out string normalizedText)
+        public List<DateResult> ProcessLine(
+            string line,
+            out string normalizedText)
         {
             List<DateResult> results = new List<DateResult>();
 
@@ -71,10 +73,12 @@ namespace Lab7_DateNormalizer.Services
 
             if (!_monthNormalizer.TryNormalize(
                 originalMonth,
-                out string normalizedMonth))
+                out string normalizedMonth,
+                out bool wasCorrected))
             {
                 result.Status = "Невідомий місяць";
                 results.Add(result);
+
                 return match.Value;
             }
 
@@ -85,11 +89,15 @@ namespace Lab7_DateNormalizer.Services
             {
                 result.Status = "Некоректна дата";
                 results.Add(result);
+
                 return match.Value;
             }
 
             result.NormalizedDate = normalizedDate;
-            result.Status = "Валідна";
+
+            result.Status = wasCorrected
+                ? $"Виправлено: {originalMonth} → {normalizedMonth}"
+                : "Валідна";
 
             results.Add(result);
 
