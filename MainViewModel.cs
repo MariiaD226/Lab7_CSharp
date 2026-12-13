@@ -19,9 +19,14 @@ namespace Lab7_DateNormalizer.ViewModels
             "Operation 5.May amount=1200 UAH\n" +
             "Date: may-5; operator=ivan\n" +
             "Operation Jul 16 amount=75.50 USD\n" +
+            "Operation 5.Moy amount=100 UAH\n" +
+            "Operation Jule 16 amount=50 USD\n" +
+            "Operation Febuary 28 amount=20 USD\n" +
             "Operation 31-Feb amount=100 UAH\n" +
             "Operation 0-May amount=50 UAH\n" +
-            "Operation Julyfiyfuy16 amount=20 UAH";
+            "Operation 15-Unknown\n" +
+            "Operation Julyfiyfuy16\n" +
+            "Some random text without date";
 
         private string _processedText = string.Empty;
 
